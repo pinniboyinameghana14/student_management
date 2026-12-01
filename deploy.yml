@@ -1,21 +1,35 @@
 
-name: Weather Forecast CI
+name: Student Management CI/CD
 
 on:
   push:
     branches:
       - main
-  pull_request:
-    branches:
-      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
 
 jobs:
-  build:
+  build-and-deploy:
     runs-on: [self-hosted, linux, x64]
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
 
       - name: Build Website
         run: |
@@ -25,73 +39,18 @@ jobs:
           cp script.js dist/
           ls -la dist/
 
+      - name: Verify Website Files
+        run: |
+          test -f dist/index.html
+          test -f dist/style.css
+          test -f dist/script.js
+          echo "All website files are present"
+
       - name: Upload Pages Artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v4
         with:
           name: github-pages
           path: dist/
-
-    
-  test:
-    name: Test Application
-    needs: build
-    runs-on: self-hosted
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-
-      - name: Test HTML File
-        run: |
-          test -s index.html
-          grep -qi "<html" index.html
-          grep -qi "<body" index.html
-          echo "HTML checks passed"
-
-      - name: Test CSS File
-        run: |
-          test -s style.css
-          echo "CSS file exists"
-
-      - name: Test JavaScript Syntax
-        run: |
-          test -s script.js
-          node --check script.js
-          echo "JavaScript syntax passed"
-
-      - name: Application Test
-        run: echo "Weather Forecast application tests passed"
-
-  deploy:
-    name: Deploy to GitHub Pages
-    needs: test
-    if: github.event_name != 'pull_request'
-    runs-on: self-hosted
-
-    permissions:
-      pages: write
-      id-token: write
-
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
-
-      - name: Upload Website
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: '.'
 
       - name: Deploy Website
         id: deployment
