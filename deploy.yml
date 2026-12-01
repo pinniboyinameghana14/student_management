@@ -39,7 +39,7 @@ jobs:
         uses: actions/upload-pages-artifact@v4
         with:
           name:github-pages
-          path: dist/
+          path:dist/
 
   test:
     runs-on: [self-hosted, linux, x64]
