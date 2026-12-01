@@ -11,27 +11,27 @@ on:
 
 jobs:
   build:
-    name: Build Application
-    runs-on: self-hosted
+    runs-on: [self-hosted, linux, x64]
 
     steps:
-      - name: Checkout code
+      - name: Checkout Code
         uses: actions/checkout@v4
 
-      - name: Check project files
+      - name: Build Website
         run: |
-          ls -la
-          test -f index.html
-          test -f style.css
-          test -f script.js
+          mkdir -p dist
+          cp index.html dist/
+          cp style.css dist/
+          cp script.js dist/
+          ls -la dist/
 
-      - name: Build verification
-        run: echo "Weather Forecast build successful"
       - name: Upload Pages Artifact
         uses: actions/upload-pages-artifact@v3
         with:
           name: github-pages
           path: dist/
+
+    
   test:
     name: Test Application
     needs: build
