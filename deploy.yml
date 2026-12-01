@@ -76,7 +76,7 @@ jobs:
 
           print("HTML checks passed")
           PY
-
+  
   deploy:
     runs-on: [self-hosted, linux, x64]
     needs: [build, test]
@@ -86,6 +86,28 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
+      - name: Check Uploaded Artifacts
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const result = await github.rest.actions.listWorkflowRunArtifacts({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              run_id: context.runId
+            });
+
+            console.log("Artifacts found:");
+
+            for (const artifact of result.data.artifacts) {
+              console.log({
+                name: artifact.name,
+                id: artifact.id,
+                expired: artifact.expired
+              });
+            }
+
       - name: Deploy Website
         id: deployment
         uses: actions/deploy-pages@v4
+ 
+  
