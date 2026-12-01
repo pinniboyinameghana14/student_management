@@ -1,0 +1,108 @@
+
+name: Student Management CI/CD Pipeline
+
+on:
+  push:
+    branches:
+      - main
+
+  pull_request:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+
+  # STAGE 1: BUILD
+  build:
+    name: Build Website
+    runs-on: [self-hosted, linux, x64]
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Build Website
+        run: |
+          echo "Starting build..."
+
+          mkdir -p dist
+
+          cp index.html dist/
+          cp style.css dist/
+          cp script.js dist/
+
+          echo "Build completed successfully!"
+
+      - name: Upload Website Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: student-management-build
+          path: dist/
+
+
+  # STAGE 2: TEST
+  test:
+    name: Test Website
+    runs-on: [self-hosted, linux, x64]
+    needs: build
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Test JavaScript Syntax
+        run: |
+          node --check script.js
+          echo "JavaScript test passed!"
+
+      - name: Test Project Files
+        run: |
+          test -f index.html
+          test -f style.css
+          test -f script.js
+
+          echo "All project files exist!"
+
+      - name: Test HTML References
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          html = Path("index.html").read_text()
+
+          assert "style.css" in html, "CSS file not linked"
+          assert "script.js" in html, "JS file not linked"
+          assert 'id="student-form"' in html, "Student form missing"
+
+          print("HTML checks passed!")
+          PY
+
+
+  # STAGE 3: DEPLOY
+  deploy:
+    name: Deploy to GitHub Pages
+    runs-on: [self-hosted, linux, x64]
+    needs: [build, test]
+
+    permissions:
+      pages: write
+      id-token: write
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy Website
+        id: deployment
+        uses: actions/deploy-pages@v4
