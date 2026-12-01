@@ -27,7 +27,11 @@ jobs:
 
       - name: Build verification
         run: echo "Weather Forecast build successful"
-
+      - name: Upload Pages Artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          name: github-pages
+          path: dist/
   test:
     name: Test Application
     needs: build
