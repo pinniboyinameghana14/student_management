@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Management System</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="container">
+    <header class="page-header">
+      <div>
+        <p class="eyebrow">STUDENT PORTAL</p>
+        <h1>Student Management</h1>
+        <p class="subtitle">Add, search, update and manage student records.</p>
+      </div>
+      <div class="total-card">
+        <span id="total-count">0</span>
+        <small>Total students</small>
+      </div>
+    </header>
+
+    <section class="panel">
+      <h2 id="form-heading">Add a student</h2>
+      <form id="student-form">
+        <div class="form-grid">
+          <label>Student ID
+            <input id="student-id" type="text" placeholder="e.g. STU101" required maxlength="20">
+          </label>
+          <label>Full name
+            <input id="student-name" type="text" placeholder="Enter full name" required maxlength="60">
+          </label>
+          <label>Email address
+            <input id="student-email" type="email" placeholder="name@example.com" required maxlength="100">
+          </label>
+          <label>Course
+            <select id="student-course" required>
+              <option value="">Select a course</option>
+              <option>Computer Science</option>
+              <option>Information Technology</option>
+              <option>Electronics</option>
+              <option>Mechanical</option>
+              <option>Business Administration</option>
+              <option>Other</option>
+            </select>
+          </label>
+        </div>
+        <div class="form-actions">
+          <button id="save-button" type="submit">Add student</button>
+          <button id="cancel-button" class="secondary" type="button" hidden>Cancel edit</button>
+        </div>
+        <p id="form-message" class="form-message" role="status"></p>
+      </form>
+    </section>
+
+    <section class="panel records-panel">
+      <div class="records-heading">
+        <div>
+          <h2>Student records</h2>
+          <p class="muted">Your saved student details appear here.</p>
+        </div>
+        <input id="search-input" class="search" type="search" placeholder="Search by name, ID or course">
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Student ID</th>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Course</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="student-table-body"></tbody>
+        </table>
+      </div>
+      <p id="empty-message" class="empty-message">No student records yet. Add your first student above.</p>
+    </section>
+    <footer>Student Management System · Data is saved in this browser.</footer>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
