@@ -18,3 +18,4 @@ A beginner-friendly student records project using HTML, CSS, and vanilla JavaScr
 4. Add a student to test the application.
 
 No backend, installation, or internet connection is required. Data is stored in the browser you use.
+i added new
